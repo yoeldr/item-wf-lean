@@ -18,13 +18,9 @@ concurrency:
 jobs:
   docs:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - uses: actions/checkout@v7
-
       - name: Configure extra swap space
         run: |
           df -h
@@ -41,75 +37,5 @@ jobs:
           fi
           sudo sysctl -w vm.overcommit_memory=1
           free -h
-
       - uses: leanprover/lean-action@v1
-
-      - name: Cache upstream docs
-        uses: actions/cache@v4
-        with:
-          path: |
-            docbuild/.lake/build/doc/Cli
-            docbuild/.lake/build/doc/LeanSearchClient
-            docbuild/.lake/build/doc/Qq
-            docbuild/.lake/build/doc/Aesop
-            docbuild/.lake/build/doc/Batteries
-            docbuild/.lake/build/doc/ImportGraph
-            docbuild/.lake/build/doc/Mathlib
-            docbuild/.lake/build/doc/Plausible
-            docbuild/.lake/build/doc/ProofWidgets
-            docbuild/.lake/build/doc/Init
-            docbuild/.lake/build/doc/Lake
-            docbuild/.lake/build/doc/Lean
-            docbuild/.lake/build/doc/Std
-          key: Docs-eq2000-${{ hashFiles('lake-manifest.json') }}
-
-      - name: Build API documentation (equationLimit = 2000)
-        run: |
-          set -euo pipefail
-          mkdir -p docbuild
-          cat << EOF > docbuild/lakefile.toml
-          name = "docbuild"
-          reservoir = false
-          version = "0.1.0"
-          packagesDir = "../.lake/packages"
-
-          [[require]]
-          name = "WeightedOracleComplexity"
-          path = "../"
-
-          [[require]]
-          scope = "leanprover"
-          name = "doc-gen4"
-          rev = "$(< lean-toolchain cut -f 2 -d: )"
-          EOF
-
-          cd docbuild
-          MATHLIB_NO_CACHE_ON_UPDATE=1 ~/.elan/bin/lake update WeightedOracleComplexity
-
-          BASE_FILE="../.lake/packages/doc-gen4/DocGen4/Process/Base.lean"
-          grep -q 'def equationLimit : Nat := 200' "$BASE_FILE"
-          sed -i 's/def equationLimit : Nat := 200/def equationLimit : Nat := 2000/' "$BASE_FILE"
-          grep 'def equationLimit' "$BASE_FILE"
-
-          ~/.elan/bin/lake build WeightedOracleComplexity:docs
-
-          cd ..
-          rm -rf _site
-          mkdir -p _site
-          cp -r docbuild/.lake/build/doc _site/docs
-          cat << 'EOF' > _site/index.html
-          <!doctype html>
-          <meta charset="utf-8">
-          <meta http-equiv="refresh" content="0; url=docs/WeightedOracleComplexity/MainTheorems.html">
-          <title>WeightedOracleComplexity Documentation</title>
-          <p>Redirecting to <a href="docs/WeightedOracleComplexity/MainTheorems.html">Main Theorems documentation</a>...</p>
-          EOF
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: leanprover-community/docgen-action@v1
