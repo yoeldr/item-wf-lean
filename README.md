@@ -1,5 +1,7 @@
 # WeightedOracleComplexity
 
+[![Lean Action CI](https://github.com/yoeldr/item-wf-lean/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/yoeldr/item-wf-lean/actions/workflows/lean_action_ci.yml)
+
 Lean 4 formalization of *Exact oracle complexity for function-value suboptimality under weighted
 initial conditions* by Yoel Drori ([arXiv:2609.33360](https://arxiv.org/abs/2609.33360)).
 
