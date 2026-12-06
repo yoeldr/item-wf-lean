@@ -5,11 +5,8 @@ on:
   pull_request:
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
-  contents: read # Read access to repository contents
-  pages: write # Write access to GitHub Pages
-  id-token: write # Write access to ID tokens
+  contents: read
 
 jobs:
   build:
@@ -18,4 +15,35 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: leanprover/lean-action@v1
-      - uses: leanprover-community/docgen-action@v1
+      - name: Audit axioms and zero-sorry status
+        run: |
+          lake env lean --stdin <<'EOF'
+          import WeightedOracleComplexity.MainTheorems
+
+          open Lean in
+          #eval show MetaM Unit from do
+            let allowed : List Name := [`propext, `Classical.choice, `Quot.sound]
+            let targets : List Name := [
+              `WeightedOracleComplexity.exact_weighted_minimax_risk,
+              `WeightedOracleComplexity.exists_riskCoefficient,
+              `WeightedOracleComplexity.lower_bound_of_nonneg_residual,
+              `WeightedOracleComplexity.itemwf_upper_bound,
+              `WeightedOracleComplexity.distance_class_exact_minimax_risk,
+              `WeightedOracleComplexity.convex_weighted_riskCoefficient,
+              `WeightedOracleComplexity.convex_weighted_exact_minimax_risk,
+              `WeightedOracleComplexity.ogm_exact_minimax_risk,
+              `WeightedOracleComplexity.convex_excluded_minimax_risk_wf_pos,
+              `WeightedOracleComplexity.convex_excluded_minimax_risk_wg,
+              `WeightedOracleComplexity.balanced_slice_riskCoefficient,
+              `WeightedOracleComplexity.balanced_slice_exact_minimax_risk,
+              `WeightedOracleComplexity.gradient_class_exact_minimax_risk,
+              `WeightedOracleComplexity.itemf_rate_correspondence,
+              `WeightedOracleComplexity.itemf_exact_minimax_risk
+            ]
+            for name in targets do
+              let axioms ← Lean.collectAxioms name
+              let bad := axioms.toList.filter (fun ax => !allowed.contains ax)
+              if !bad.isEmpty then
+                throwError "Unexpected axioms in {name}: {bad}"
+              IO.println s!"OK {name}: {axioms.toList}"
+          EOF
