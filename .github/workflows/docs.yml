@@ -21,5 +21,23 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+      - name: Configure extra swap space
+        run: |
+          df -h
+          free -h
+          SWAP_DIR=/mnt
+          [ -d /mnt ] || SWAP_DIR=/
+          AVAIL_GB=$(df --output=avail -BG "$SWAP_DIR" | tail -1 | tr -dc '0-9')
+          SWAP_GB=$(( AVAIL_GB > 24 ? 20 : AVAIL_GB - 4 ))
+          if [ "$SWAP_GB" -ge 4 ]; then
+            sudo fallocate -l "${SWAP_GB}G" "${SWAP_DIR}/extra_swapfile"
+            sudo chmod 600 "${SWAP_DIR}/extra_swapfile"
+            sudo mkswap "${SWAP_DIR}/extra_swapfile"
+            sudo swapon "${SWAP_DIR}/extra_swapfile"
+          fi
+          sudo sysctl -w vm.overcommit_memory=1
+          free -h
       - uses: leanprover/lean-action@v1
       - uses: leanprover-community/docgen-action@v1
+        env:
+          DISABLE_EQUATIONS: "1"
