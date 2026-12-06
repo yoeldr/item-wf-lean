@@ -39,5 +39,3 @@ jobs:
           free -h
       - uses: leanprover/lean-action@v1
       - uses: leanprover-community/docgen-action@v1
-        env:
-          DISABLE_EQUATIONS: "1"
