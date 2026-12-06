@@ -58,6 +58,4 @@ lake build
 
 ## License
 
-This formalization is released under the [Apache License 2.0](LICENSE) (the standard license for
-Lean 4 and Mathlib, compatible with the [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-license of [arXiv:2609.33360](https://arxiv.org/abs/2609.33360)).
+This formalization is released under the [Apache License 2.0](LICENSE).
