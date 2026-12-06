@@ -1,6 +1,7 @@
 # WeightedOracleComplexity
 
 [![Lean Action CI](https://github.com/yoeldr/item-wf-lean/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/yoeldr/item-wf-lean/actions/workflows/lean_action_ci.yml)
+[![Documentation](https://github.com/yoeldr/item-wf-lean/actions/workflows/docs.yml/badge.svg)](https://yoeldr.github.io/item-wf-lean/docs/WeightedOracleComplexity/MainTheorems.html)
 
 Lean 4 formalization of *Exact oracle complexity for function-value suboptimality under weighted
 initial conditions* by Yoel Drori ([arXiv:2609.33360](https://arxiv.org/abs/2609.33360)).
@@ -8,6 +9,8 @@ initial conditions* by Yoel Drori ([arXiv:2609.33360](https://arxiv.org/abs/2609
 All 15 headline theorems and specializations in `WeightedOracleComplexity/MainTheorems.lean` are
 completely machine-checked with **zero `sorry`s**, zero compiler/linter warnings, and only Lean's
 three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+**Browse interactive docs:** [Main Theorems](https://yoeldr.github.io/item-wf-lean/docs/WeightedOracleComplexity/MainTheorems.html) · [Full API Docs](https://yoeldr.github.io/item-wf-lean/docs/)
 
 ## Repository Layout
 
